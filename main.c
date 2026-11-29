@@ -12,12 +12,16 @@ int main() {
     display_init_sync();
     core1_start();
 
+    system_init();
+
     while (true) {
-        display_update("MODO MANUAL", "T: 180C  05:00");
+        system_process();
         sleep_ms(500);
 
     #ifndef USE_CORE1
         display_process(); // No Wokwi
     #endif
+
+    sleep_ms(5); // descansar pq ninguém é de ferro
     }
 }
