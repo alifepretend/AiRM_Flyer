@@ -1,0 +1,36 @@
+#include "Events.h"
+
+const StateEvents STATE_OFF = {
+    .onOnOffBtn = action_turn_on,
+};
+
+const StateEvents STATE_MAIN_MENU = {
+    .onOnOffBtn = action_turn_off,
+    .onStartPauseBtn = action_start,
+    .onTempPlusBtn = action_plus_temp,
+    .onTempMinusBtn = action_minus_temp,
+    .onTimePlusBtn = action_plus_time,
+    .onTimeMinusBtn = action_minus_time,
+    .onRecipeBtn = action_show_recipe_menu,
+    .onDoorOpen = action_door_open,
+    .onDoorClose = action_door_close,
+};
+
+const StateEvents STATE_PREPARING = {
+    .onOnOffBtn = action_turn_off,
+    .onStartPauseBtn = action_pause,
+    .onDoorOpen = action_door_open_while_prep,
+    .onDoorClose = action_door_close_while_prep,
+};
+
+const StateEvents STATE_RECIPE_MENU = {
+    .onOnOffBtn = action_turn_off,
+    .onStartPauseBtn = action_choose_recipe,
+    .onTempPlusBtn = action_next_recipe,
+    .onTempMinusBtn = action_prev_recipe,
+    .onTimePlusBtn = action_next_recipe,
+    .onTimeMinusBtn = action_prev_recipe,
+    .onRecipeBtn = action_show_main_menu,
+    .onDoorOpen = action_door_open,
+    .onDoorClose = action_door_close,
+};

@@ -1,0 +1,11 @@
+#pragma once
+#include "Misc.h"
+#include "Actions.h"
+
+extern const StateEvents STATE_OFF;
+
+extern const StateEvents STATE_MAIN_MENU;
+
+extern const StateEvents STATE_PREPARING;
+
+extern const StateEvents STATE_RECIPE_MENU;

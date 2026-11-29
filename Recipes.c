@@ -1,0 +1,60 @@
+#include "Recipes.h"
+
+const Recipe recipes[N_RECIPES] = {
+    {
+        .name = "Batata palito congelada",
+        .mass = 400,
+        .time = 4*60,
+        .flip_halfway = true,
+        .temp = 200,
+        .air_speed = 90,
+    },
+    {
+        .name = "Coxinhas de frango",
+        .mass = 600,
+        .time = 5*60,
+        .flip_halfway = true,
+        .temp = 200,
+        .air_speed = 90,
+    },
+    {
+        .name = "Peixe",
+        .mass = 300,
+        .time = 3*60,
+        .flip_halfway = false,
+        .temp = 180,
+        .air_speed = 80,
+    },
+    {
+        .name = "Carne",
+        .mass = 600,
+        .time = 5*60,
+        .flip_halfway = true,
+        .temp = 180,
+        .air_speed = 80,
+    },
+    {
+        .name = "Pizza",
+        .mass = 300,
+        .time = 1*60,
+        .flip_halfway = false,
+        .temp = 180,
+        .air_speed = 80,
+    },
+    {
+        .name = "Vegetais",
+        .mass = 500,
+        .time = 3*60,
+        .flip_halfway = true,
+        .temp = 180,
+        .air_speed = 80,
+    },
+    {
+        .name = "Bolo",
+        .mass = 500,
+        .time = 5*60,
+        .flip_halfway = false,
+        .temp = 160,
+        .air_speed = 60,
+    },
+};
