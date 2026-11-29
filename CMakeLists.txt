@@ -41,6 +41,7 @@ add_executable(AiRM_Flyer
     Display.c
     Core1.c
     Botoes.c
+    PWM.c
 )
 
 pico_set_program_name(AiRM_Flyer "AiRM_Flyer")
@@ -64,6 +65,7 @@ target_link_libraries(AiRM_Flyer PRIVATE
         pico_stdlib
         hardware_i2c
         pico_multicore 
+        hardware_pwm
         )
 
 

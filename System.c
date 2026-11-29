@@ -3,6 +3,7 @@
 #include "System.h"
 #include "Botoes.h"
 #include "Display.h"
+#include "PWM.h"
 
 // A tela a ser desenhada.
 Screen screen = NULL;
@@ -15,6 +16,17 @@ static bool sys_on = false;         // máquina on ou off
 static bool sys_running = false;    // sua operação (cozer, aquecer)
 static int target_temp = 0;         // temperatura alvo
 static int target_time_sec = 0;     // tempo alvo em segundos
+
+static void update_actuators(void) {
+    if (!sys_on || !sys_running || btn_input_is_door_open()) {
+        pwm_stop_all();
+        return;
+    }
+
+    // valores provisórios momentaneas para testes
+    pwm_set_fan(80);
+    pwm_set_heater(75);
+}
 
 // atualização da tela
 static void draw_screen() {
@@ -47,6 +59,7 @@ static void on_off_handler(void) {
     if (!sys_on) {
         sys_running = false; // cancela o preparo atual
     }
+    update_actuators();
     draw_screen();
 }
 
@@ -56,6 +69,7 @@ static void start_pause_handler(void) {
         return; // não faz nada se a máquina estiver desligada ou sem parâmetros válidos
     }
     sys_running = !sys_running; // alterna entre rodando e pausado
+    update_actuators();
     draw_screen();
 }
 
@@ -107,6 +121,7 @@ static void door_open_handler(void) {
     if (!sys_on) {
     sys_running = false; // pausa a operação
     }
+    update_actuators();
     draw_screen();
 }
 
@@ -127,6 +142,7 @@ void system_init(void) {
         .cb_door_close = door_close_handler
     };
     btn_input_init(&callbacks);
+    update_actuators();
     draw_screen();
 }
 
