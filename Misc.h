@@ -15,6 +15,10 @@
 #define BUTTON_MINUS_TIME 10
 #define BUTTON_RECIPES 11
 
+// GPIO dos sensores
+#define DOOR_SENSOR 12
+#define TEMP_SENSOR 26
+
 typedef void (*Screen) ();
 
 typedef void (*Loop) ();

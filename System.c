@@ -3,6 +3,7 @@
 #include "Core1.h"
 #include "Display.h"
 #include "pico/stdlib.h"
+#include "Buttons.h"
 
 // A tela a ser desenhada.
 Screen screen = NULL;
@@ -18,9 +19,18 @@ void System_init() {
 
     // Inicia o core1 com as tarefas do display, buzzers, etc.
     core1_start();
+
+    // Configura os pinos dos botões
+    Buttons_init();
 }
 
 void System_loop() {
+    Buttons_process();
+
+    if (screen != NULL) {
+        screen();
+    }
+
     display_update("MODO MANUAL", "T: 180C  05:00");
     sleep_ms(500);
 

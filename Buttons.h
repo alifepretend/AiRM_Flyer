@@ -2,4 +2,4 @@
 
 void Buttons_init();
 
-void Buttons_process();
+void Buttons_process(System* system);
