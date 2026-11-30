@@ -1,9 +1,10 @@
 #pragma once
 #include <stdbool.h>
+#include "Misc.h"
 
-void Sensors_init();
+void Sensor_init();
 
-void Sensor_loop();
+void Sensor_process(System* system);
 
 float Sensor_getTemperature();
 

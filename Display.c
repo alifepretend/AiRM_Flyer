@@ -32,14 +32,12 @@
 
     static void lcd_write_nibble(uint8_t nibble, bool is_data) {
         uint8_t data = ((nibble & 0x0f) << 4) | (is_data ? 0b1 : 0b0) | LCD_BACKLIGHT;
-        uint8_t buf_high = data | LCD_ENABLE;
-        uint8_t buf_low  = data & ~LCD_ENABLE;
+        uint8_t buf[2] = {
+            data | LCD_ENABLE,
+            data & ~LCD_ENABLE
+        };
 
-        i2c_write_blocking(LCD_I2C_PORT, LCD_I2C_ADDR, &buf_high, 1, false);
-        sleep_us(500);
-
-        i2c_write_blocking(LCD_I2C_PORT, LCD_I2C_ADDR, &buf_low, 1, false);
-        sleep_us(500);
+        i2c_write_blocking(LCD_I2C_PORT, LCD_I2C_ADDR, buf, 2, false);
     }
 
 #else
@@ -134,10 +132,17 @@ void display_init_sync(void) {
 }
 
 void display_update(const char *l0, const char *l1) {
+    char tmp0[17];
+    char tmp1[17];
+    snprintf(tmp0, sizeof(tmp0), "%-16.16s", l0);
+    snprintf(tmp1, sizeof(tmp1), "%-16.16s", l1);
+
     mutex_enter_blocking(&lcd_mutex);
-    snprintf(linha0, sizeof(linha0), "%-16s", l0);
-    snprintf(linha1, sizeof(linha1), "%-16s", l1);
-    tela_dirty = true;
+    if (strcmp(linha0, tmp0) != 0 || strcmp(linha1, tmp1) != 0) {
+        memcpy(linha0, tmp0, sizeof(linha0));
+        memcpy(linha1, tmp1, sizeof(linha1));
+        tela_dirty = true;
+    }
     mutex_exit(&lcd_mutex);
 }
 

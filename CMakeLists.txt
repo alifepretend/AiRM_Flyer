@@ -45,7 +45,9 @@ add_executable(AiRM_Flyer
     Recipes.c
     Buttons.c
     Sensor.c
+    Screen.c
 )
+
 
 pico_set_program_name(AiRM_Flyer "AiRM_Flyer")
 pico_set_program_version(AiRM_Flyer "0.1")
@@ -77,3 +79,8 @@ target_compile_definitions(AiRM_Flyer PRIVATE
 )
 pico_add_extra_outputs(AiRM_Flyer)
 
+# Para ver no monitor serial do Wokwi (usa UART0 nos pinos GP0/GP1)
+pico_enable_stdio_uart(AiRM_Flyer 1)
+
+# Para ver no terminal do PC via cabo USB (na placa física)
+pico_enable_stdio_usb(AiRM_Flyer 1)

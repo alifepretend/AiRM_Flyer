@@ -4,6 +4,7 @@
 #include "Misc.h"
 #include "Events.h"
 #include "System.h"
+#include <stdio.h>
 
 #define N_BUTTONS 6
 #define DT_CHECK 5000ULL // 5ms
@@ -67,12 +68,14 @@ void Buttons_process(System* system) {
         if (on_off_action == BTN_PRESSED) {
             on_off_press_time = current_time;
             on_off_long_handled = false;
+            printf("BTN pressed!\n");
         }
         else if (buttons[0].stable && !on_off_long_handled) {
             // Verifica clique longo enquanto está segurando
             uint64_t hold_limit = system->on ? 3000000ULL : 2000000ULL;
             if (current_time - on_off_press_time >= hold_limit) {
                 on_off_long_handled = true;
+                printf("BTN pressed looong!\n");
                 if (system->stateEvents->onOnOffBtn) {
                     system->stateEvents->onOnOffBtn(system);
                 }

@@ -36,7 +36,7 @@ void Sensor_init(void) {
     current_temp = raw_to_temp((float)adc_read());
 }
 
-void Sensor_loop(System* system) {
+void Sensor_process(System* system) {
     uint64_t current_time = time_us_64();
     if (current_time - last_sensor_check < SENSOR_DT_CHECK) {
         return;

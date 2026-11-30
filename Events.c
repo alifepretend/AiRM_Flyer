@@ -1,7 +1,9 @@
 #include "Events.h"
+#include "Screen.h"
 
 const StateEvents STATE_OFF = {
     .onOnOffBtn = action_turn_on,
+    .drawScreen = offScreen,
 };
 
 const StateEvents STATE_MAIN_MENU = {
@@ -14,6 +16,7 @@ const StateEvents STATE_MAIN_MENU = {
     .onRecipeBtn = action_show_recipe_menu,
     .onDoorOpen = action_door_open,
     .onDoorClose = action_door_close,
+    .drawScreen = mainScreen,
 };
 
 const StateEvents STATE_PREPARING = {

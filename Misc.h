@@ -19,6 +19,8 @@
 #define DOOR_SENSOR 12
 #define TEMP_SENSOR 26
 
+#define START_TEMP 120
+
 typedef void (*Screen) ();
 
 typedef void (*Loop) ();
@@ -37,6 +39,7 @@ typedef struct {
     Event onRecipeBtn;
     Event onDoorOpen;
     Event onDoorClose;
+    Event drawScreen;
 } StateEvents;
 
 struct System {

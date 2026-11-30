@@ -1,19 +1,27 @@
 #include "Actions.h"
+#include "Events.h"
 #include <stdbool.h>
+#include "hardware/timer.h"
+#include <stdio.h>
 
 // ------------------------------------------------
 // STATE OFF
 // ------------------------------------------------
 
 // Inicia do zero o sistema na tela de configuração.
-void action_turn_on(System* system);
+void action_turn_on(System* system) {
+    system->stateEvents = &STATE_MAIN_MENU;
+    printf("Turned on!");
+}
 
 // ------------------------------------------------
 // STATE MAIN_MENU
 // ------------------------------------------------
 
 // Desliga a máquina.
-void action_turn_off(System* system);
+void action_turn_off(System* system) {
+    system->stateEvents = &STATE_OFF;
+}
 
 // Quando a porta é aberta ou fechada sem estar em preparo.
 void action_door_open(System* system) {
@@ -25,8 +33,11 @@ void action_door_close(System* system) {
     system->is_door_open = false;
 }
 
-void action_start(System* system);
+void action_start(System* system) {
+    // TO-DO
+}
 void action_plus_temp(System* system) {
+    printf("BTN OK em %llu us\n", time_us_64());
     system->temp += 5;
     if (system->temp > MAX_TEMP) {
         // Tentou aumentar a temperatura além do limite. Satura no limite e emite aviso.
@@ -58,14 +69,22 @@ void action_minus_time(System* system) {
         // TO-DO: Emitir aviso
     }
 }
-void action_show_recipe_menu(System* system);
+void action_show_recipe_menu(System* system) {
+    // TO-DO
+}
 
 // ------------------------------------------------
 // STATE PREPARING
 // ------------------------------------------------
-void action_pause(System* system);
-void action_door_open_while_prep(System* system);
-void action_door_close_while_prep(System* system);
+void action_pause(System* system) {
+    // TO-DO
+}
+void action_door_open_while_prep(System* system) {
+    // TO-DO
+}
+void action_door_close_while_prep(System* system) {
+    // TO-DO
+}
 
 // ------------------------------------------------
 // STATE RECIPE MENU
