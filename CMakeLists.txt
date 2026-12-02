@@ -42,6 +42,7 @@ add_executable(AiRM_Flyer
     Core1.c
     Botoes.c
     PWM.c
+    Buzzer.c
 )
 
 pico_set_program_name(AiRM_Flyer "AiRM_Flyer")

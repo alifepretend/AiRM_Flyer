@@ -4,6 +4,7 @@
 #include "Botoes.h"
 #include "Display.h"
 #include "PWM.h"
+#include "Buzzer.h"
 
 // A tela a ser desenhada.
 Screen screen = NULL;
@@ -58,6 +59,9 @@ static void on_off_handler(void) {
     sys_on = !sys_on;
     if (!sys_on) {
         sys_running = false; // cancela o preparo atual
+        buzzer_tone(1200, 300); // aviso sonoro de desligamento (grave)
+    } else {
+        buzzer_tone(2400, 300); // aviso sonoro de ligamento (mais agudo)
     }
     update_actuators();
     draw_screen();
@@ -69,6 +73,7 @@ static void start_pause_handler(void) {
         return; // não faz nada se a máquina estiver desligada ou sem parâmetros válidos
     }
     sys_running = !sys_running; // alterna entre rodando e pausado
+    buzzer_beep(100); // aviso sonoro de início/pausa
     update_actuators();
     draw_screen();
 }
@@ -76,6 +81,7 @@ static void start_pause_handler(void) {
 // em GP7 - temperatura - +5°C até 220°C    
 static void plus_temp_handler(void) {
     if (!sys_on) return;
+    buzzer_beep(50); // aviso sonoro de incremento
     if (target_temp <= 215) {
         target_temp += 5; // incrementa 5 graus
     }
@@ -85,6 +91,7 @@ static void plus_temp_handler(void) {
 // GP8: - temperatura - -5°C até 20°C
 static void minus_temp_handler(void) {
     if (!sys_on) return;
+    buzzer_beep(50); // aviso sonoro de decremento
     if (target_temp >= 25) {
         target_temp -= 5; // decrementa 5 graus
     }
@@ -94,6 +101,7 @@ static void minus_temp_handler(void) {
 //GP9: Tempo (+30s até  2 horas)
 static void plus_time_handler(void) {
     if (!sys_on) return;
+    buzzer_beep(50); // aviso sonoro de incremento
     if (target_time_sec <= 7200 - 30) { // 2 horas = 7200 segundos
         target_time_sec += 30; // incrementa 30 segundos
     }
@@ -103,6 +111,7 @@ static void plus_time_handler(void) {
 //GP10: Tempo (-30s até 0s)
 static void minus_time_handler(void) {
     if (!sys_on) return;
+    buzzer_beep(50); // aviso sonoro de decremento
     if (target_time_sec >= 30) {
         target_time_sec -= 30; // decrementa 30 segundos
     }
@@ -111,8 +120,9 @@ static void minus_time_handler(void) {
 }
 
 //GP11: Receitas (ainda não implementado)
-static void recipes_handler(void) {
+static void recipes_handler(void) {         // beep amigável também?
     if (!sys_on || sys_running) return;
+    buzzer_beep(100); // aviso sonoro de receita
     display_update("RECEITAS", "Em breve..."); // nos cinemas dia 17
 }
 
@@ -121,6 +131,7 @@ static void door_open_handler(void) {
     if (!sys_on) {
     sys_running = false; // pausa a operação
     }
+    buzzer_tone(1500, 250); // aviso sonoro de porta aberta
     update_actuators();
     draw_screen();
 }
