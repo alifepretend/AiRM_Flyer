@@ -47,6 +47,7 @@ add_executable(AiRM_Flyer
     Sensor.c
     Screen.c
     PWM.c
+    Debug.c
 )
 
 

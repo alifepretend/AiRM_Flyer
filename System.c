@@ -9,6 +9,7 @@
 #include "hardware/timer.h"
 #include "Events.h"
 #include "PWM.h"
+#include "Screen.h"
 
 #define s_TO_us (1000000ULL)
 #define min_IN_us 60000000ULL
@@ -35,7 +36,7 @@ void System_init() {
     // Configura os pinos dos botões
     Buttons_init();
 
-    Sensor_init();
+    Sensor_init(&system);
 
     pwm_ctrl_init();
 }
@@ -44,7 +45,7 @@ void System_loop() {
     static uint64_t t_prev = 0;
 uint64_t t_now = time_us_64();
 if (t_now - t_prev > 10000ULL) { // avisa se alguma volta passar de 10 ms
-    printf("Loop travou por %llu us\n", t_now - t_prev);
+    Debug_printf("Loop travou por %llu us\n", t_now - t_prev);
 }
 t_prev = t_now;
     Buttons_process(&system);
@@ -57,7 +58,10 @@ t_prev = t_now;
 
     uint64_t current_time = time_us_64();
     if (current_time - last_screen_update >= 50000UL) {
-        if (system.stateEvents->drawScreen != NULL) {
+        if (system.show_message == true) {
+            messageScreen(&system);
+        }
+        else if (system.stateEvents->drawScreen != NULL) {
             system.stateEvents->drawScreen(&system);
         }
         last_screen_update = current_time;
@@ -73,6 +77,12 @@ static bool is_first_loop = true;
 static uint64_t start_time;
 
 void process_pre_aquecimento(System* system) {
+    if (system->is_door_open) {
+        pwm_stop_all();
+        is_first_loop = true;
+        return;
+    }
+
     if (is_first_loop) {
         is_first_loop = false;
         start_time = time_us_64();
@@ -99,24 +109,26 @@ void process_ventilacao_cozimento(System* system) {
     }
 
     uint64_t current_time = time_us_64();
-
-    int64_t remaining_time = ((int64_t)system->process.prepare_time + start_time - (int64_t)current_time)/s_TO_us;
+    uint64_t elapsed = current_time - start_time;
     
-    if (remaining_time < 0) {
-        system->remaining_time = 0;
+    if (elapsed >= system->process.prepare_time) {
+        system->remaining_time = (uint32_t)0;
 
-        // TO-DO: Processo terminou. Emitir aviso ou algo assim.
+        // TO-DO: Processo terminou. Emitir aviso sonoro.
+        showMessage(" Fim do preparo", "Aproveite sua refei\x01\x02o", 4000, system);
+        Debug_printf("Fim do preparo.");
 
         system->stateEvents = &STATE_MAIN_MENU;
         system->process.processLoop = NULL;
         pwm_stop_all();
+        is_first_loop = true;
         return;
     }
 
-    system->remaining_time = (uint32_t)(remaining_time);
+    system->remaining_time = (uint32_t)((system->process.prepare_time - elapsed)/s_TO_us);
 
     float current_temp = Sensor_getTemperature();
-    if (abs_(system->target_temp - (uint8_t)current_temp) > TEMP_DEAD_ZONE) {
+    if (abs_(system->target_temp - (uint8_t)current_temp) > TEMP_DEAD_ZONE || system->is_door_open) {
         system->process.stage = PRE_AQUECIMENTO;
         system->process.processLoop = process_pre_aquecimento;
     }

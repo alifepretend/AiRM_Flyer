@@ -6,6 +6,8 @@
 #include "Recipes.h"
 #include "Sensor.h"
 #include "stdlib.h"
+#include "PWM.h"
+#include "Screen.h"
 
 int abs_(int a) {
     return abs(a);
@@ -22,7 +24,7 @@ int abs_(int a) {
 void action_turn_on(System* system) {
     system->stateEvents = &STATE_MAIN_MENU;
     system->on = true;
-    printf("Turned on!");
+    Debug_printf("Turned on!");
 }
 
 // ------------------------------------------------
@@ -33,6 +35,10 @@ void action_turn_on(System* system) {
 void action_turn_off(System* system) {
     system->stateEvents = &STATE_OFF;
     system->on = false;
+    system->process.processLoop = NULL;
+    pwm_stop_all();
+    system->prep = false;
+    system->show_message = false;
 }
 
 // Quando a porta é aberta ou fechada sem estar em preparo.
@@ -48,6 +54,11 @@ void action_door_close(System* system) {
 void action_start(System* system) {
     if (system->remaining_time <= 0) {
         // TO-DO: Emitir aviso
+        showMessage("      ERRO", "Configure tempo ou receita para iniciar.", 6500, system);
+        return;
+    }
+    if (system->is_door_open) {
+        showMessage("  PORTA ABERTA", "Feche a porta para iniciar.", 3500, system);
         return;
     }
 
@@ -88,12 +99,12 @@ void action_plus_time(System* system) {
     }
 }
 void action_minus_time(System* system) {
-    system->remaining_time -= 30;
-    if (system->remaining_time < MIN_TIME) {
+    if (system->remaining_time < MIN_TIME + 30) {
         // Tentou diminuir o tempo além do limite. Satura no limite e emite aviso.
         system->remaining_time = MIN_TIME;
         // TO-DO: Emitir aviso
-    }
+    } else
+        system->remaining_time -= 30;
 }
 void action_show_recipe_menu(System* system) {
     system->stateEvents = &STATE_RECIPE_MENU;
@@ -107,9 +118,11 @@ void action_pause(System* system) {
 }
 void action_door_open_while_prep(System* system) {
     // TO-DO
+    system->is_door_open = true;
 }
 void action_door_close_while_prep(System* system) {
     // TO-DO
+    system->is_door_open = false;
 }
 
 // ------------------------------------------------
@@ -137,7 +150,10 @@ void action_choose_recipe(System* system) {
     system->process.recipe = &recipes[system->cursor_index];
     system->process.quantity_modifier = 0;
     system->process.mass = system->process.recipe->base_mass;
+    system->process.fan_speed = system->process.recipe->air_speed;
+    system->process.prepare_time = system->process.recipe->time*s_TO_us;
     system->stateEvents = &STATE_SET_QUANTITY;
+    system->target_temp = system->process.recipe->temp;
     
 }
 void action_show_main_menu(System* system) {
@@ -150,7 +166,12 @@ void action_show_main_menu(System* system) {
 // ------------------------------------------------
 
 void action_set_quantity(System* system) {
+    if (system->is_door_open) {
+        // TO-DO: Emitir aviso
+        return;
+    }
     system->stateEvents = &STATE_PREPARING;
+    system->process.stage = PRE_AQUECIMENTO;
     system->process.start_time = time_us_64();
     system->process.processLoop = process_pre_aquecimento;
     system->process.process_type = RECIPE;

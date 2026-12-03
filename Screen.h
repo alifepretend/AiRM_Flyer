@@ -9,3 +9,6 @@ void setQuantityScreen(System* system);
 void preAquecimentoScreen(System* system);
 void ventilacaoCozimentoScreen(System* system);
 void processScreen(System* system);
+
+void messageScreen(System* system);
+void showMessage(const char* l0_, const char* l1_, uint16_t duration_ms, System* system);

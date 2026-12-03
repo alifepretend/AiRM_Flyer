@@ -4,6 +4,30 @@
 #include <string.h>
 #include <stdio.h>
 
+static const uint8_t CHAR_CEDILHA[8] = {
+    0b00000,
+    0b00000,
+    0b01110,
+    0b10000,
+    0b10000,
+    0b01110,
+    0b00100,
+    0b01000
+};
+
+static const uint8_t CHAR_A_TIL[8] = {
+    0b01101,
+    0b10010,
+    0b01110,
+    0b00001,
+    0b01111,
+    0b10001,
+    0b01111,
+    0b00000
+};
+
+void lcd_create_char(uint8_t slot, const uint8_t bitmap[8]);
+
 // Pinos do LCD
 // Bit  7  6  5  4  3  2  1  0
 // LCD  D7 D6 D5 D4 BL EN RW RS
@@ -120,6 +144,10 @@ void display_init(void) {
     lcd_send_byte(0x0C, false); // Display ligado, cursor desligado
     lcd_send_byte(0x06, false); // Incrementa o cursor automaticamente para a direita
     lcd_clear();
+
+    // No final de display_init():
+    lcd_create_char(1, CHAR_CEDILHA); // Acessado com "\x01"
+    lcd_create_char(2, CHAR_A_TIL);   // Acessado com "\x02"
 }
 
 static mutex_t lcd_mutex;
@@ -167,4 +195,13 @@ void display_process(void) {
     lcd_print(copia0);
     lcd_set_cursor(1, 0);
     lcd_print(copia1);
+}
+
+void lcd_create_char(uint8_t slot, const uint8_t bitmap[8]) {
+    slot &= 0x07; // Slots válidos: 0 a 7
+    lcd_send_byte(0x40 | (slot << 3), false); // Aponta para a CGRAM
+    for (int i = 0; i < 8; i++) {
+        lcd_send_byte(bitmap[i], true);
+    }
+    lcd_set_cursor(0, 0); // Volta a apontar para a DDRAM (tela)
 }

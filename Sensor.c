@@ -22,7 +22,7 @@ static float raw_to_temp(float raw_val) {
     return raw_val * (200.0f / 4095.0f) + 20.0f;
 }
 
-void Sensor_init(void) {
+void Sensor_init(System* system) {
     // Configura GPIO do sensor da porta.
     gpio_init(DOOR_SENSOR);
     gpio_set_dir(DOOR_SENSOR, GPIO_IN);
@@ -34,6 +34,7 @@ void Sensor_init(void) {
     adc_gpio_init(TEMP_SENSOR);
     adc_select_input(ADC_CHANNEL);
     current_temp = raw_to_temp((float)adc_read());
+    system->is_door_open = gpio_get(DOOR_SENSOR);
 }
 
 void Sensor_process(System* system) {
@@ -65,6 +66,7 @@ void Sensor_process(System* system) {
         door_counter = 0;
 
         if (system->is_door_open) {
+            Debug_printf("Door opened!");
             if (system->stateEvents->onDoorOpen) system->stateEvents->onDoorOpen(system);
         } else {
             if (system->stateEvents->onDoorClose) system->stateEvents->onDoorClose(system);
@@ -76,6 +78,6 @@ float Sensor_getTemperature(void) {
     return current_temp;
 }
 
-bool Sensor_isDoorOpen(void) {
-    return door_open_valid_state;
-}
+// bool Sensor_isDoorOpen(void) {
+//     return door_open_valid_state;
+// }

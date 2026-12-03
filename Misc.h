@@ -1,6 +1,7 @@
 #pragma once
 #include <stdint.h>
 #include <stdbool.h>
+#include "Debug.h"
 // #include "Events.h"
 
 #define MAX_TEMP 220            // 220°C
@@ -83,6 +84,7 @@ struct System {
     uint8_t on : 1;
     uint8_t prep : 1;
     uint8_t is_door_open : 1;
+    uint8_t show_message : 1;
     uint32_t remaining_time;   // Em segundos
     uint8_t target_temp;       // Em °C
     int8_t cursor_index;       // Variável para tela com scroll.
