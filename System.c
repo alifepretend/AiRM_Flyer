@@ -19,14 +19,32 @@ static int target_temp = 0;         // temperatura alvo
 static int target_time_sec = 0;     // tempo alvo em segundos
 
 static void update_actuators(void) {
-    if (!sys_on || !sys_running || btn_input_is_door_open()) {
+    if (!sys_on) {
         pwm_stop_all();
+        leds_all_off();
         return;
     }
+
+    if(btn_input_is_door_open()) {
+        pwm_stop_all();
+        leds_blink(LED_STATUS, 500); // pisca rápido para alertar porta aberta
+        leds_off(LED_HEATER);
+        return;
+    }
+
+    if(!sys_running) {
+        pwm_stop_all();
+        leds_off(LED_HEATER);
+        leds_on(LED_STATUS); // led de status aceso
+        return;
+    }
+
 
     // valores provisórios momentaneas para testes
     pwm_set_fan(80);
     pwm_set_heater(75);
+    leds_on(LED_STATUS);
+    leds_on(LED_HEATER);
 }
 
 // atualização da tela
