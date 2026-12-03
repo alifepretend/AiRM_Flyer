@@ -3,7 +3,7 @@
 const Recipe recipes[N_RECIPES] = {
     {
         .name = "Batata palito congelada",
-        .mass = 400,
+        .base_mass = 400,
         .time = 4*60,
         .flip_halfway = true,
         .temp = 200,
@@ -11,7 +11,7 @@ const Recipe recipes[N_RECIPES] = {
     },
     {
         .name = "Coxinhas de frango",
-        .mass = 600,
+        .base_mass = 600,
         .time = 5*60,
         .flip_halfway = true,
         .temp = 200,
@@ -19,7 +19,7 @@ const Recipe recipes[N_RECIPES] = {
     },
     {
         .name = "Peixe",
-        .mass = 300,
+        .base_mass = 300,
         .time = 3*60,
         .flip_halfway = false,
         .temp = 180,
@@ -27,7 +27,7 @@ const Recipe recipes[N_RECIPES] = {
     },
     {
         .name = "Carne",
-        .mass = 600,
+        .base_mass = 600,
         .time = 5*60,
         .flip_halfway = true,
         .temp = 180,
@@ -35,7 +35,7 @@ const Recipe recipes[N_RECIPES] = {
     },
     {
         .name = "Pizza",
-        .mass = 300,
+        .base_mass = 300,
         .time = 1*60,
         .flip_halfway = false,
         .temp = 180,
@@ -43,7 +43,7 @@ const Recipe recipes[N_RECIPES] = {
     },
     {
         .name = "Vegetais",
-        .mass = 500,
+        .base_mass = 500,
         .time = 3*60,
         .flip_halfway = true,
         .temp = 180,
@@ -51,7 +51,7 @@ const Recipe recipes[N_RECIPES] = {
     },
     {
         .name = "Bolo",
-        .mass = 500,
+        .base_mass = 500,
         .time = 5*60,
         .flip_halfway = false,
         .temp = 160,

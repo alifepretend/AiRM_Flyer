@@ -1,4 +1,5 @@
 #include <stdio.h>
+#include "Misc.h"
 #include "System.h"
 #include "Core1.h"
 #include "Display.h"
@@ -7,11 +8,16 @@
 #include "Sensor.h"
 #include "hardware/timer.h"
 #include "Events.h"
+#include "PWM.h"
+
+#define s_TO_us (1000000ULL)
+#define min_IN_us 60000000ULL
+
 // O loop que roda continuamente.
 Loop loop = NULL;
 
 System system = {
-    .temp = START_TEMP,
+    .target_temp = START_TEMP,
     .stateEvents = &STATE_OFF,
 };
 static uint64_t last_screen_update = 0;
@@ -30,6 +36,8 @@ void System_init() {
     Buttons_init();
 
     Sensor_init();
+
+    pwm_ctrl_init();
 }
 
 void System_loop() {
@@ -43,6 +51,10 @@ t_prev = t_now;
 
     Sensor_process(&system);
 
+    if (system.process.processLoop != NULL) {
+        system.process.processLoop(&system);
+    }
+
     uint64_t current_time = time_us_64();
     if (current_time - last_screen_update >= 50000UL) {
         if (system.stateEvents->drawScreen != NULL) {
@@ -54,7 +66,58 @@ t_prev = t_now;
     #endif
     }
 
-    
-
     sleep_ms(1);
+}
+
+static bool is_first_loop = true;
+static uint64_t start_time;
+
+void process_pre_aquecimento(System* system) {
+    if (is_first_loop) {
+        is_first_loop = false;
+        start_time = time_us_64();
+        pwm_set_heater((uint8_t)(((uint32_t)system->target_temp-20)*100/200));
+    }
+    
+    uint64_t current_time = time_us_64();
+    float current_temp = Sensor_getTemperature();
+    if (
+        (current_time - start_time >= 20*s_TO_us) &&
+        (abs_(system->target_temp - (uint8_t)current_temp) <= TEMP_DEAD_ZONE)
+    ) {
+        system->process.stage = VENTILACAO_COZIMENTO;
+        system->process.processLoop = process_ventilacao_cozimento;
+        is_first_loop = true;
+    }
+}
+
+void process_ventilacao_cozimento(System* system) {
+    if (is_first_loop) {
+        is_first_loop = false;
+        start_time = time_us_64();
+        pwm_set_fan(system->process.fan_speed);
+    }
+
+    uint64_t current_time = time_us_64();
+
+    int64_t remaining_time = ((int64_t)system->process.prepare_time + start_time - (int64_t)current_time)/s_TO_us;
+    
+    if (remaining_time < 0) {
+        system->remaining_time = 0;
+
+        // TO-DO: Processo terminou. Emitir aviso ou algo assim.
+
+        system->stateEvents = &STATE_MAIN_MENU;
+        system->process.processLoop = NULL;
+        pwm_stop_all();
+        return;
+    }
+
+    system->remaining_time = (uint32_t)(remaining_time);
+
+    float current_temp = Sensor_getTemperature();
+    if (abs_(system->target_temp - (uint8_t)current_temp) > TEMP_DEAD_ZONE) {
+        system->process.stage = PRE_AQUECIMENTO;
+        system->process.processLoop = process_pre_aquecimento;
+    }
 }

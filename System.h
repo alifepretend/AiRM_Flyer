@@ -4,7 +4,4 @@
 
 void System_init();
 
-void setScreen(Screen screen);
-
 void System_loop();
-

@@ -19,7 +19,7 @@ static bool     door_open_valid_state = false;
 
 static float raw_to_temp(float raw_val) {
     // TO-DO: Calibrar certinho.
-    return raw_val * (3.3f / 4095.0f);
+    return raw_val * (200.0f / 4095.0f) + 20.0f;
 }
 
 void Sensor_init(void) {

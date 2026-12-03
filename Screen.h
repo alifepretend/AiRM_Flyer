@@ -4,3 +4,8 @@
 void offScreen(System* system);
 void mainScreen(System* system);
 void recipesScreen(System* system);
+void setQuantityScreen(System* system);
+
+void preAquecimentoScreen(System* system);
+void ventilacaoCozimentoScreen(System* system);
+void processScreen(System* system);

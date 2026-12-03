@@ -24,16 +24,31 @@ const StateEvents STATE_PREPARING = {
     .onStartPauseBtn = action_pause,
     .onDoorOpen = action_door_open_while_prep,
     .onDoorClose = action_door_close_while_prep,
+    .drawScreen = processScreen,
 };
 
 const StateEvents STATE_RECIPE_MENU = {
     .onOnOffBtn = action_turn_off,
     .onStartPauseBtn = action_choose_recipe,
-    .onTempPlusBtn = action_next_recipe,
-    .onTempMinusBtn = action_prev_recipe,
-    .onTimePlusBtn = action_next_recipe,
-    .onTimeMinusBtn = action_prev_recipe,
+    .onTempPlusBtn = action_prev_recipe,
+    .onTempMinusBtn = action_next_recipe,
+    .onTimePlusBtn = action_prev_recipe,
+    .onTimeMinusBtn = action_next_recipe,
     .onRecipeBtn = action_show_main_menu,
     .onDoorOpen = action_door_open,
     .onDoorClose = action_door_close,
+    .drawScreen = recipesScreen,
+};
+
+const StateEvents STATE_SET_QUANTITY = {
+    .onOnOffBtn = action_turn_off,
+    .onStartPauseBtn = action_set_quantity,
+    .onTempPlusBtn = action_plus_quantity,
+    .onTempMinusBtn = action_minus_quantity,
+    .onTimePlusBtn = action_plus_quantity,
+    .onTimeMinusBtn = action_minus_quantity,
+    .onRecipeBtn = action_show_recipe_menu,
+    .onDoorOpen = action_door_open,
+    .onDoorClose = action_door_close,
+    .drawScreen = setQuantityScreen
 };

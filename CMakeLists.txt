@@ -46,6 +46,7 @@ add_executable(AiRM_Flyer
     Buttons.c
     Sensor.c
     Screen.c
+    PWM.c
 )
 
 
@@ -71,6 +72,7 @@ target_link_libraries(AiRM_Flyer PRIVATE
         hardware_i2c
         pico_multicore 
         hardware_adc
+        hardware_pwm
         )
 
 

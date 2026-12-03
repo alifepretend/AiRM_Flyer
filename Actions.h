@@ -45,3 +45,12 @@ void action_next_recipe(System* system);
 void action_prev_recipe(System* system);
 void action_choose_recipe(System* system);
 void action_show_main_menu(System* system);
+
+
+// ------------------------------------------------
+// STATE SET QUANTITY
+// ------------------------------------------------
+
+void action_set_quantity(System* system);
+void action_plus_quantity(System* system);
+void action_minus_quantity(System* system);

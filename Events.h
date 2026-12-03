@@ -9,3 +9,5 @@ extern const StateEvents STATE_MAIN_MENU;
 extern const StateEvents STATE_PREPARING;
 
 extern const StateEvents STATE_RECIPE_MENU;
+
+extern const StateEvents STATE_SET_QUANTITY; 
